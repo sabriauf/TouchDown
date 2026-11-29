@@ -107,13 +107,13 @@ public class PlayerDAO extends DBManager {
 
     static Player cursorToPlayer(Cursor cursor) {
         Player player = new Player();
-        int id = cursor.getInt(cursor.getColumnIndex(DBContact.PlayerTable.COLUMN_ID));
+        int id = cursor.getInt(cursor.getColumnIndexOrThrow(DBContact.PlayerTable.COLUMN_ID));
         player.setIdPlayer(id);
-        player.setImg_url(cursor.getString(cursor.getColumnIndex(DBContact.PlayerTable.COLUMN_IMG)));
-        player.setName(cursor.getString(cursor.getColumnIndex(DBContact.PlayerTable.COLUMN_NAME)));
-        player.setHeight(cursor.getDouble(cursor.getColumnIndex(DBContact.PlayerTable.COLUMN_HEIGHT)));
-        player.setWeight(cursor.getDouble(cursor.getColumnIndex(DBContact.PlayerTable.COLUMN_WEIGHT)));
-        player.setBirthDay(new Date(cursor.getLong(cursor.getColumnIndex(DBContact.PlayerTable.COLUMN_BIRTH))));
+        player.setImg_url(cursor.getString(cursor.getColumnIndexOrThrow(DBContact.PlayerTable.COLUMN_IMG)));
+        player.setName(cursor.getString(cursor.getColumnIndexOrThrow(DBContact.PlayerTable.COLUMN_NAME)));
+        player.setHeight(cursor.getDouble(cursor.getColumnIndexOrThrow(DBContact.PlayerTable.COLUMN_HEIGHT)));
+        player.setWeight(cursor.getDouble(cursor.getColumnIndexOrThrow(DBContact.PlayerTable.COLUMN_WEIGHT)));
+        player.setBirthDay(new Date(cursor.getLong(cursor.getColumnIndexOrThrow(DBContact.PlayerTable.COLUMN_BIRTH))));
         return player;
     }
 

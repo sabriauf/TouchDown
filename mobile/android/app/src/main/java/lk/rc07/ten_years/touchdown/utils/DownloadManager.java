@@ -1,5 +1,7 @@
 package lk.rc07.ten_years.touchdown.utils;
 
+import lk.rc07.ten_years.touchdown.BuildConfig;
+
 import android.content.Context;
 import android.util.Log;
 
@@ -59,7 +61,8 @@ public class DownloadManager {
             if (params != null && !params.equals(""))
                 setParamsToRequest(urlConnection, params);
 
-            Log.d(DownloadManager.class.getSimpleName(), "Server Request : " + strUrl + " : " + params);
+            if (BuildConfig.DEBUG) // never log request params (user data) in release builds
+                Log.d(DownloadManager.class.getSimpleName(), "Server Request : " + strUrl + " : " + params);
 
             int statusCode = HttpURLConnection.HTTP_UNAUTHORIZED;
 
@@ -84,7 +87,8 @@ public class DownloadManager {
                 }
                 jsonStr = convertInputStreamToString(inputStream);
             }
-            Log.d(DownloadManager.class.getSimpleName(), "Server Response : " + jsonStr);
+            if (BuildConfig.DEBUG) // never log request params (user data) in release builds
+                Log.d(DownloadManager.class.getSimpleName(), "Server Response : " + jsonStr);
 
         } catch (Exception e) {
             e.printStackTrace();

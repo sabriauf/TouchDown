@@ -4,13 +4,13 @@ import android.content.Context;
 import android.graphics.drawable.Drawable;
 import android.util.AttributeSet;
 import android.view.View;
-import android.widget.ImageView;
+import androidx.appcompat.widget.AppCompatImageView;
 
 /**
  * Created by Sabri on 2/21/2017. Image view for Player dialog zoom view
  */
 
-public class ImageViewFullZoomed extends ImageView {
+public class ImageViewFullZoomed extends AppCompatImageView {
 
     public ImageViewFullZoomed(Context context) {
         super(context);

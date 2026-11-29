@@ -5,19 +5,19 @@ import android.os.Bundle;
 import androidx.fragment.app.Fragment;
 import androidx.viewpager.widget.ViewPager;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.appcompat.widget.Toolbar;
 
 import com.ogaclejapan.smarttablayout.SmartTabLayout;
 
 import java.util.Locale;
 
 import lk.rc07.ten_years.touchdown.R;
+import lk.rc07.ten_years.touchdown.utils.EdgeToEdgeHelper;
 import lk.rc07.ten_years.touchdown.adapters.PageAdapter;
 import lk.rc07.ten_years.touchdown.config.Constant;
 import lk.rc07.ten_years.touchdown.data.DBHelper;
 import lk.rc07.ten_years.touchdown.data.DBManager;
 import lk.rc07.ten_years.touchdown.data.TeamDAO;
-import lk.rc07.ten_years.touchdown.fragments.ImageFragment;
+import lk.rc07.ten_years.touchdown.fragments.MatchPhotosFragment;
 import lk.rc07.ten_years.touchdown.fragments.PlayersFragment;
 import lk.rc07.ten_years.touchdown.fragments.SummaryFragment;
 import lk.rc07.ten_years.touchdown.fragments.TimelineFragment;
@@ -29,7 +29,7 @@ public class MatchSummaryActivity extends AppCompatActivity {
 
     //constants
     public static final String GAME_NAME = "%s Vs %s";
-    private final String[] TAB_TITLES = {"Summary", "Timeline", "Team", "Images"};
+    private final String[] TAB_TITLES = {"Summary", "Timeline", "Team", "Photos"};
     public static final String EXTRA_MATCH_OBJECT = "match_extra";
 
     //instance
@@ -39,8 +39,7 @@ public class MatchSummaryActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_match_summary);
-        Toolbar toolbar = findViewById(R.id.toolbar);
-        setSupportActionBar(toolbar);
+        EdgeToEdgeHelper.applySystemBarInsets(this);
 
         readExtras(getIntent());
     }
@@ -83,18 +82,18 @@ public class MatchSummaryActivity extends AppCompatActivity {
         bundle.putParcelable(EXTRA_MATCH_OBJECT, match);
         if (match != null) {
             bundle.putInt(PlayersFragment.MATCH_ID, match.getIdmatch());
-            bundle.putString(ImageFragment.FACEBOOK_ALBUM_ID, match.getAlbum());
+            bundle.putString(MatchPhotosFragment.ALBUM_ID, match.getAlbum());
         }
         SummaryFragment summaryFragment = new SummaryFragment();
         TimelineFragment timelineFragment = new TimelineFragment();
         PlayersFragment playersFragment = new PlayersFragment();
-        ImageFragment imageFragment = new ImageFragment();
+        MatchPhotosFragment photosFragment = new MatchPhotosFragment();
         summaryFragment.setArguments(bundle);
         timelineFragment.setArguments(bundle);
         playersFragment.setArguments(bundle);
-        imageFragment.setArguments(bundle);
+        photosFragment.setArguments(bundle);
 
-        Fragment[] fragments = new Fragment[]{summaryFragment, timelineFragment, playersFragment, imageFragment};
+        Fragment[] fragments = new Fragment[]{summaryFragment, timelineFragment, playersFragment, photosFragment};
         pageBuilder.setFragments(fragments);
 
         PageAdapter adapter = new PageAdapter(

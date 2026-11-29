@@ -25,7 +25,7 @@ public class PlayerTeamDAO extends DBManager {
         Cursor cursor = mDatabase.query(DBContact.PlayerTeamTable.TABLE_NAME, null, WHERE_CLAUSE
                 , WHERE_ARGS, null, null, null);
         if (cursor.moveToFirst())
-            playerTeamId = cursor.getInt(cursor.getColumnIndex(DBContact.PlayerTeamTable.COLUMN_COLORS));
+            playerTeamId = cursor.getInt(cursor.getColumnIndexOrThrow(DBContact.PlayerTeamTable.COLUMN_COLORS));
         cursor.close();
         return playerTeamId;
     }
@@ -73,10 +73,10 @@ public class PlayerTeamDAO extends DBManager {
 
     private static PlayerTeam getPlayerTeamForCursor(Cursor cursor) {
         PlayerTeam playerTeam = new PlayerTeam();
-        playerTeam.setPlayerId(cursor.getInt(cursor.getColumnIndex(DBContact.PlayerTeamTable.COLUMN_PLAYER_ID)));
-        playerTeam.setTeamId(cursor.getInt(cursor.getColumnIndex(DBContact.PlayerTeamTable.COLUMN_TEAM_ID)));
-        playerTeam.setColors(cursor.getInt(cursor.getColumnIndex(DBContact.PlayerTeamTable.COLUMN_COLORS)));
-        playerTeam.setYear(cursor.getInt(cursor.getColumnIndex(DBContact.PlayerTeamTable.COLUMN_YEAR)));
+        playerTeam.setPlayerId(cursor.getInt(cursor.getColumnIndexOrThrow(DBContact.PlayerTeamTable.COLUMN_PLAYER_ID)));
+        playerTeam.setTeamId(cursor.getInt(cursor.getColumnIndexOrThrow(DBContact.PlayerTeamTable.COLUMN_TEAM_ID)));
+        playerTeam.setColors(cursor.getInt(cursor.getColumnIndexOrThrow(DBContact.PlayerTeamTable.COLUMN_COLORS)));
+        playerTeam.setYear(cursor.getInt(cursor.getColumnIndexOrThrow(DBContact.PlayerTeamTable.COLUMN_YEAR)));
         return playerTeam;
     }
 

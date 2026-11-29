@@ -84,13 +84,13 @@ public class PointsDAO extends DBManager {
 
     private static Points cursorToPoints(Cursor cursor) {
         Points points = new Points();
-        points.setIdPoint(cursor.getInt(cursor.getColumnIndex(DBContact.PointsTable.COLUMN_ID)));
-        points.setLost(cursor.getInt(cursor.getColumnIndex(DBContact.PointsTable.COLUMN_LOST)));
-        points.setPlayed(cursor.getInt(cursor.getColumnIndex(DBContact.PointsTable.COLUMN_PLAYED)));
-        points.setPoints(cursor.getFloat(cursor.getColumnIndex(DBContact.PointsTable.COLUMN_POINTS)));
-        points.setTeamId(cursor.getInt(cursor.getColumnIndex(DBContact.PointsTable.COLUMN_TEAM)));
-        points.setWon(cursor.getInt(cursor.getColumnIndex(DBContact.PointsTable.COLUMN_WON)));
-        points.setIdGroup(cursor.getInt(cursor.getColumnIndex(DBContact.PointsTable.COLUMN_GROUP)));
+        points.setIdPoint(cursor.getInt(cursor.getColumnIndexOrThrow(DBContact.PointsTable.COLUMN_ID)));
+        points.setLost(cursor.getInt(cursor.getColumnIndexOrThrow(DBContact.PointsTable.COLUMN_LOST)));
+        points.setPlayed(cursor.getInt(cursor.getColumnIndexOrThrow(DBContact.PointsTable.COLUMN_PLAYED)));
+        points.setPoints(cursor.getFloat(cursor.getColumnIndexOrThrow(DBContact.PointsTable.COLUMN_POINTS)));
+        points.setTeamId(cursor.getInt(cursor.getColumnIndexOrThrow(DBContact.PointsTable.COLUMN_TEAM)));
+        points.setWon(cursor.getInt(cursor.getColumnIndexOrThrow(DBContact.PointsTable.COLUMN_WON)));
+        points.setIdGroup(cursor.getInt(cursor.getColumnIndexOrThrow(DBContact.PointsTable.COLUMN_GROUP)));
         return points;
     }
 

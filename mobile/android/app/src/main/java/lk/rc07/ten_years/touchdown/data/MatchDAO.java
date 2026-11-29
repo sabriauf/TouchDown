@@ -207,7 +207,7 @@ public class MatchDAO extends DBManager {
         Cursor cursor = mDatabase.query(DBContact.MatchTable.TABLE_NAME, null, null,
                 null, null, null, orderBy);
         while (cursor.moveToNext()) {
-            years.add(TimeFormatter.millisecondsToString(cursor.getLong(cursor.getColumnIndex(DBContact.MatchTable.COLUMN_DATE)),
+            years.add(TimeFormatter.millisecondsToString(cursor.getLong(cursor.getColumnIndexOrThrow(DBContact.MatchTable.COLUMN_DATE)),
                     TimeFormatter.DATE_FORMAT_YEAR));
         }
         cursor.close();
@@ -238,18 +238,18 @@ public class MatchDAO extends DBManager {
 
     private static Match cursorToMatch(Cursor cursor) {
         Match match = new Match();
-        match.setIdmatch(cursor.getInt(cursor.getColumnIndex(DBContact.MatchTable.COLUMN_ID)));
-        match.setTeamOne(cursor.getInt(cursor.getColumnIndex(DBContact.MatchTable.COLUMN_TEAM_ONE)));
-        match.setTeamTwo(cursor.getInt(cursor.getColumnIndex(DBContact.MatchTable.COLUMN_TEAM_TWO)));
-        match.setVenue(cursor.getString(cursor.getColumnIndex(DBContact.MatchTable.COLUMN_VENUE)));
-        match.setMatchDate(cursor.getLong(cursor.getColumnIndex(DBContact.MatchTable.COLUMN_DATE)));
-        match.setGroup(cursor.getInt(cursor.getColumnIndex(DBContact.MatchTable.COLUMN_GROUP)));
-        match.setStatus(Match.Status.valueOf(cursor.getString(cursor.getColumnIndex(DBContact.MatchTable.COLUMN_STATUS))));
-        match.setResult(cursor.getString(cursor.getColumnIndex(DBContact.MatchTable.COLUMN_RESULT)));
-        match.setLastMatch(cursor.getString(cursor.getColumnIndex(DBContact.MatchTable.COLUMN_LAST)));
-        match.setLongitude(cursor.getDouble(cursor.getColumnIndex(DBContact.MatchTable.COLUMN_LONGITUDE)));
-        match.setLatitude(cursor.getDouble(cursor.getColumnIndex(DBContact.MatchTable.COLUMN_LATITUDE)));
-        match.setAlbum(cursor.getString(cursor.getColumnIndex(DBContact.MatchTable.COLUMN_ALBUM)));
+        match.setIdmatch(cursor.getInt(cursor.getColumnIndexOrThrow(DBContact.MatchTable.COLUMN_ID)));
+        match.setTeamOne(cursor.getInt(cursor.getColumnIndexOrThrow(DBContact.MatchTable.COLUMN_TEAM_ONE)));
+        match.setTeamTwo(cursor.getInt(cursor.getColumnIndexOrThrow(DBContact.MatchTable.COLUMN_TEAM_TWO)));
+        match.setVenue(cursor.getString(cursor.getColumnIndexOrThrow(DBContact.MatchTable.COLUMN_VENUE)));
+        match.setMatchDate(cursor.getLong(cursor.getColumnIndexOrThrow(DBContact.MatchTable.COLUMN_DATE)));
+        match.setGroup(cursor.getInt(cursor.getColumnIndexOrThrow(DBContact.MatchTable.COLUMN_GROUP)));
+        match.setStatus(Match.Status.valueOf(cursor.getString(cursor.getColumnIndexOrThrow(DBContact.MatchTable.COLUMN_STATUS))));
+        match.setResult(cursor.getString(cursor.getColumnIndexOrThrow(DBContact.MatchTable.COLUMN_RESULT)));
+        match.setLastMatch(cursor.getString(cursor.getColumnIndexOrThrow(DBContact.MatchTable.COLUMN_LAST)));
+        match.setLongitude(cursor.getDouble(cursor.getColumnIndexOrThrow(DBContact.MatchTable.COLUMN_LONGITUDE)));
+        match.setLatitude(cursor.getDouble(cursor.getColumnIndexOrThrow(DBContact.MatchTable.COLUMN_LATITUDE)));
+        match.setAlbum(cursor.getString(cursor.getColumnIndexOrThrow(DBContact.MatchTable.COLUMN_ALBUM)));
         return match;
     }
 

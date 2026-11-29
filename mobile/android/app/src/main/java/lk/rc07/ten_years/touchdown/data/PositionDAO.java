@@ -91,9 +91,9 @@ public class PositionDAO extends DBManager {
 
     private static Position cursorToPosition(Cursor cursor) {
         Position position = new Position();
-        position.setIdPosition(cursor.getInt(cursor.getColumnIndex(DBContact.PositionTable.COLUMN_ID)));
-        position.setPosName(cursor.getString(cursor.getColumnIndex(DBContact.PositionTable.COLUMN_NAME)));
-        position.setPosNo(cursor.getInt(cursor.getColumnIndex(DBContact.PositionTable.COLUMN_NO)));
+        position.setIdPosition(cursor.getInt(cursor.getColumnIndexOrThrow(DBContact.PositionTable.COLUMN_ID)));
+        position.setPosName(cursor.getString(cursor.getColumnIndexOrThrow(DBContact.PositionTable.COLUMN_NAME)));
+        position.setPosNo(cursor.getInt(cursor.getColumnIndexOrThrow(DBContact.PositionTable.COLUMN_NO)));
         return position;
     }
 

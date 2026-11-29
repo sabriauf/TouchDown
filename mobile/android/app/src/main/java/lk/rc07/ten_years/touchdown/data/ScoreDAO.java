@@ -99,7 +99,7 @@ public class ScoreDAO extends DBManager {
 
         Cursor cursor = mDatabase.query(DBContact.ScoreTable.TABLE_NAME, null, WHERE_CLAUSE, WHERE_ARGS, null, null, orderBy);
         while (cursor.moveToNext()) {
-            totalScore += cursor.getInt(cursor.getColumnIndex(DBContact.ScoreTable.COLUMN_SCORE));
+            totalScore += cursor.getInt(cursor.getColumnIndexOrThrow(DBContact.ScoreTable.COLUMN_SCORE));
         }
         cursor.close();
         return totalScore;
@@ -249,15 +249,15 @@ public class ScoreDAO extends DBManager {
 
     private static Score cursorToScore(Cursor cursor) {
         Score score = new Score();
-        int id = cursor.getInt(cursor.getColumnIndex(DBContact.ScoreTable.COLUMN_ID));
+        int id = cursor.getInt(cursor.getColumnIndexOrThrow(DBContact.ScoreTable.COLUMN_ID));
         score.setIdscore(id);
-        score.setScore(cursor.getInt(cursor.getColumnIndex(DBContact.ScoreTable.COLUMN_SCORE)));
-        score.setAction(cursor.getString(cursor.getColumnIndex(DBContact.ScoreTable.COLUMN_ACTION)));
-        score.setDetails(cursor.getString(cursor.getColumnIndex(DBContact.ScoreTable.COLUMN_DETAILS)));
-        score.setMatchid(cursor.getInt(cursor.getColumnIndex(DBContact.ScoreTable.COLUMN_MATCH)));
-        score.setPlayer(cursor.getInt(cursor.getColumnIndex(DBContact.ScoreTable.COLUMN_PLAYER)));
-        score.setTime(cursor.getLong(cursor.getColumnIndex(DBContact.ScoreTable.COLUMN_TIME)));
-        score.setTeamId(cursor.getInt(cursor.getColumnIndex(DBContact.ScoreTable.COLUMN_TEAM)));
+        score.setScore(cursor.getInt(cursor.getColumnIndexOrThrow(DBContact.ScoreTable.COLUMN_SCORE)));
+        score.setAction(cursor.getString(cursor.getColumnIndexOrThrow(DBContact.ScoreTable.COLUMN_ACTION)));
+        score.setDetails(cursor.getString(cursor.getColumnIndexOrThrow(DBContact.ScoreTable.COLUMN_DETAILS)));
+        score.setMatchid(cursor.getInt(cursor.getColumnIndexOrThrow(DBContact.ScoreTable.COLUMN_MATCH)));
+        score.setPlayer(cursor.getInt(cursor.getColumnIndexOrThrow(DBContact.ScoreTable.COLUMN_PLAYER)));
+        score.setTime(cursor.getLong(cursor.getColumnIndexOrThrow(DBContact.ScoreTable.COLUMN_TIME)));
+        score.setTeamId(cursor.getInt(cursor.getColumnIndexOrThrow(DBContact.ScoreTable.COLUMN_TEAM)));
         return score;
     }
 }

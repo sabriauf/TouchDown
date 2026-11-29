@@ -4,13 +4,13 @@ import android.content.Context;
 import android.graphics.drawable.Drawable;
 import android.util.AttributeSet;
 import android.view.View;
-import android.widget.ImageView;
+import androidx.appcompat.widget.AppCompatImageView;
 
 /**
  * Created by Sabri on 2/21/2017. Image view to zoom drawable
  */
 
-public class ImageViewZoomed extends ImageView {
+public class ImageViewZoomed extends AppCompatImageView {
 
     public ImageViewZoomed(Context context) {
         super(context);

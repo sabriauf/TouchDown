@@ -214,7 +214,24 @@ public class AppHandler {
         return 0;
     }
 
-    public static List<String> callSync(final Context context, final long time) {
+    private static final java.util.concurrent.ExecutorService DB_EXECUTOR =
+            java.util.concurrent.Executors.newSingleThreadExecutor();
+
+    /**
+     * Starts a sync with the server. The database lookup runs on a background thread
+     * (it used to run on the main thread and could cause ANRs).
+     */
+    public static void callSync(Context context, final long time) {
+        final Context appContext = context.getApplicationContext();
+        DB_EXECUTOR.execute(new Runnable() {
+            @Override
+            public void run() {
+                startSync(appContext, time);
+            }
+        });
+    }
+
+    private static void startSync(final Context context, final long time) {
         SynchronizeData syncData = new SynchronizeData(context);
         syncData.setOnDownloadListener(MainActivity.class.getSimpleName(), new SynchronizeData.DownloadListener() {
             @Override
@@ -233,13 +250,15 @@ public class AppHandler {
         HashMap<String, String> urlParams = new HashMap<>();
         DBManager dbManager = DBManager.initializeInstance(DBHelper.getInstance(context));
         dbManager.openDatabase();
-        if (MatchDAO.getAllMatches().size() > 0) {
-            urlParams.put(Constant.PARAM_API_LAST_UPDATE, String.valueOf(time));
-        } else {
-            urlParams.put(Constant.PARAM_API_LAST_UPDATE, String.valueOf(AppConfig.DEFAULT_TIME_STAMP));
+        try {
+            if (MatchDAO.getAllMatches().size() > 0) {
+                urlParams.put(Constant.PARAM_API_LAST_UPDATE, String.valueOf(time));
+            } else {
+                urlParams.put(Constant.PARAM_API_LAST_UPDATE, String.valueOf(AppConfig.DEFAULT_TIME_STAMP));
+            }
+        } finally {
+            dbManager.closeDatabase();
         }
-        List<String> years = MatchDAO.getYears();
-        dbManager.closeDatabase();
 
         DownloadMeta meta = new DownloadMeta();
         meta.setUrl(BuildConfig.DEFAULT_URL + AppConfig.SYNCHRONIZE_URL);
@@ -248,8 +267,19 @@ public class AppHandler {
         meta.setHeaders(AppHandler.getHeaders(context));
 
         syncData.execute(meta);
+    }
 
-        return years;
+    /**
+     * Reads the list of match years from the database. Call from a background thread.
+     */
+    public static List<String> getMatchYears(Context context) {
+        DBManager dbManager = DBManager.initializeInstance(DBHelper.getInstance(context));
+        dbManager.openDatabase();
+        try {
+            return MatchDAO.getYears();
+        } finally {
+            dbManager.closeDatabase();
+        }
     }
 
 //    private static boolean requestPermission(Activity context) {

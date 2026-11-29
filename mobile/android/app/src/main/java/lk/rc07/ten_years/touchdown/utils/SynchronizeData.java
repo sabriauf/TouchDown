@@ -1,7 +1,8 @@
 package lk.rc07.ten_years.touchdown.utils;
 
 import android.content.Context;
-import android.os.AsyncTask;
+import android.os.Handler;
+import android.os.Looper;
 
 import com.google.gson.Gson;
 
@@ -9,6 +10,8 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.util.HashMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 import lk.rc07.ten_years.touchdown.models.DownloadMeta;
 
@@ -16,7 +19,12 @@ import lk.rc07.ten_years.touchdown.models.DownloadMeta;
  * Created by Sabri on 1/13/2017. api sync data
  */
 
-public class SynchronizeData extends AsyncTask<DownloadMeta, Void, String> {
+public class SynchronizeData {
+
+    // Replaces the deprecated AsyncTask: network calls run on this pool, results are
+    // delivered on the main thread exactly as onPostExecute did before.
+    private static final ExecutorService EXECUTOR = Executors.newCachedThreadPool();
+    private static final Handler MAIN_HANDLER = new Handler(Looper.getMainLooper());
 
     //constants
     private static final String JSON_STATUS_OBJECT = "JsonStatus";
@@ -27,7 +35,8 @@ public class SynchronizeData extends AsyncTask<DownloadMeta, Void, String> {
     private HashMap<String, DownloadListener> listeners;
 
     public SynchronizeData(Context context) {
-        this.context = context;
+        // Application context, so a running request doesn't keep an Activity alive.
+        this.context = context.getApplicationContext();
         listeners = new HashMap<>();
     }
 
@@ -35,9 +44,23 @@ public class SynchronizeData extends AsyncTask<DownloadMeta, Void, String> {
         this.listeners.put(name, listener);
     }
 
-    @Override
-    protected String doInBackground(DownloadMeta... downloadMetas) {
-        meta = downloadMetas[0];
+    public void execute(final DownloadMeta downloadMeta) {
+        EXECUTOR.execute(new Runnable() {
+            @Override
+            public void run() {
+                final String response = download(downloadMeta);
+                MAIN_HANDLER.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        onPostExecute(response);
+                    }
+                });
+            }
+        });
+    }
+
+    private String download(DownloadMeta downloadMeta) {
+        meta = downloadMeta;
         String url = meta.getUrl();
         return new DownloadManager.DownloadBuilder()
                 .init(context, url, meta.getRequestMethod())
@@ -71,9 +94,7 @@ public class SynchronizeData extends AsyncTask<DownloadMeta, Void, String> {
         return null;
     }
 
-    @Override
-    protected void onPostExecute(String response) {
-        super.onPostExecute(response);
+    private void onPostExecute(String response) {
 
         if (response != null)
             parseJsonString(cleanResponse(response));

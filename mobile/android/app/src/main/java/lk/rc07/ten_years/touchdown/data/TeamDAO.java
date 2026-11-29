@@ -78,10 +78,10 @@ public class TeamDAO extends DBManager {
 
     private static Team cursorToTeam(Cursor cursor) {
         Team team = new Team();
-        team.setIdTeam(cursor.getInt(cursor.getColumnIndex(DBContact.TeamTable.COLUMN_ID)));
-        team.setFlag_url(cursor.getString(cursor.getColumnIndex(DBContact.TeamTable.COLUMN_FLAG)));
-        team.setLogo_url(cursor.getString(cursor.getColumnIndex(DBContact.TeamTable.COLUMN_LOGO)));
-        team.setName(cursor.getString(cursor.getColumnIndex(DBContact.TeamTable.COLUMN_NAME)));
+        team.setIdTeam(cursor.getInt(cursor.getColumnIndexOrThrow(DBContact.TeamTable.COLUMN_ID)));
+        team.setFlag_url(cursor.getString(cursor.getColumnIndexOrThrow(DBContact.TeamTable.COLUMN_FLAG)));
+        team.setLogo_url(cursor.getString(cursor.getColumnIndexOrThrow(DBContact.TeamTable.COLUMN_LOGO)));
+        team.setName(cursor.getString(cursor.getColumnIndexOrThrow(DBContact.TeamTable.COLUMN_NAME)));
         return team;
     }
 

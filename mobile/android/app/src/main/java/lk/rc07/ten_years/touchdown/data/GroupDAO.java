@@ -73,7 +73,7 @@ public class GroupDAO extends DBManager {
         Cursor cursor = mDatabase.query(true, DBContact.GroupTable.TABLE_NAME, new String[]{column}, null, null,
                 null, null, orderBy, null);
         while (cursor.moveToNext()) {
-            values.add(cursor.getString(cursor.getColumnIndex(column)));
+            values.add(cursor.getString(cursor.getColumnIndexOrThrow(column)));
         }
         cursor.close();
         return values;
@@ -85,7 +85,7 @@ public class GroupDAO extends DBManager {
 
         Cursor cursor = mDatabase.query(true, DBContact.GroupTable.TABLE_NAME, new String[]{column}, where, null, null, null, orderBy, null);
         while (cursor.moveToNext()) {
-            values.add(cursor.getString(cursor.getColumnIndex(column)));
+            values.add(cursor.getString(cursor.getColumnIndexOrThrow(column)));
         }
         cursor.close();
         return values;
@@ -102,7 +102,7 @@ public class GroupDAO extends DBManager {
 
         Cursor cursor = mDatabase.query(true, DBContact.GroupTable.TABLE_NAME, null, WHERE_CLAUSE, WHERE_ARGS, null, null, null, null);
         while (cursor.moveToNext()) {
-            groupId = cursor.getInt(cursor.getColumnIndex(DBContact.GroupTable.COLUMN_ID));
+            groupId = cursor.getInt(cursor.getColumnIndexOrThrow(DBContact.GroupTable.COLUMN_ID));
         }
         cursor.close();
         return groupId;
@@ -124,11 +124,11 @@ public class GroupDAO extends DBManager {
 
     private static Group cursorToGroup(Cursor cursor) {
         Group group = new Group();
-        group.setGroupId(cursor.getInt(cursor.getColumnIndex(DBContact.GroupTable.COLUMN_ID)));
-        group.setGroupName(cursor.getString(cursor.getColumnIndex(DBContact.GroupTable.COLUMN_NAME)));
-        group.setLeagueName(cursor.getString(cursor.getColumnIndex(DBContact.GroupTable.COLUMN_LEAGUE)));
-        group.setRoundName(cursor.getString(cursor.getColumnIndex(DBContact.GroupTable.COLUMN_ROUND)));
-        group.setYear(cursor.getInt(cursor.getColumnIndex(DBContact.GroupTable.COLUMN_YEAR)));
+        group.setGroupId(cursor.getInt(cursor.getColumnIndexOrThrow(DBContact.GroupTable.COLUMN_ID)));
+        group.setGroupName(cursor.getString(cursor.getColumnIndexOrThrow(DBContact.GroupTable.COLUMN_NAME)));
+        group.setLeagueName(cursor.getString(cursor.getColumnIndexOrThrow(DBContact.GroupTable.COLUMN_LEAGUE)));
+        group.setRoundName(cursor.getString(cursor.getColumnIndexOrThrow(DBContact.GroupTable.COLUMN_ROUND)));
+        group.setYear(cursor.getInt(cursor.getColumnIndexOrThrow(DBContact.GroupTable.COLUMN_YEAR)));
         return group;
     }
 

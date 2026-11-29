@@ -126,7 +126,7 @@ class ReadSyncJson {
 //            }
 
 
-            MainActivity.mHandler.sendEmptyMessage(MainActivity.REFRESH_TABS);
+            MainActivity.sendToMainActivity(MainActivity.REFRESH_TABS, null);
         } catch (Exception ex) {
             ex.printStackTrace();
         } finally {

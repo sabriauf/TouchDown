@@ -3,12 +3,15 @@ package lk.rc07.ten_years.touchdown.activities;
 import android.Manifest;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
+import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.os.Build;
+import android.net.Uri;
 import android.os.Handler;
+import android.os.Looper;
 import android.os.Message;
 
 import androidx.activity.result.ActivityResultCallback;
@@ -45,6 +48,7 @@ import java.util.List;
 
 import lk.rc07.ten_years.touchdown.BuildConfig;
 import lk.rc07.ten_years.touchdown.R;
+import lk.rc07.ten_years.touchdown.utils.EdgeToEdgeHelper;
 import lk.rc07.ten_years.touchdown.adapters.PageAdapter;
 import lk.rc07.ten_years.touchdown.config.AppConfig;
 import lk.rc07.ten_years.touchdown.config.Constant;
@@ -66,7 +70,7 @@ public class MainActivity extends AppCompatActivity {
 
     //instances
     private PageAdapter adapter;
-    public static Handler mHandler;
+    private static Handler mHandler;
     private SharedPreferences sharedPreferences;
 
     //views
@@ -81,6 +85,7 @@ public class MainActivity extends AppCompatActivity {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP)
             getWindow().requestFeature(Window.FEATURE_CONTENT_TRANSITIONS);
         setContentView(R.layout.activity_main);
+        EdgeToEdgeHelper.applySystemBarInsets(this);
 
         sharedPreferences = getSharedPreferences(Constant.MY_PREFERENCES, Context.MODE_PRIVATE);
 
@@ -94,7 +99,7 @@ public class MainActivity extends AppCompatActivity {
         spnSelector = findViewById(R.id.spn_selector_toolbar);
         viewPager = setTabView();
 
-        mHandler = new Handler(new Handler.Callback() {
+        mHandler = new Handler(Looper.getMainLooper(), new Handler.Callback() {
             @Override
             public boolean handleMessage(Message message) {
                 if (message.what == REFRESH_TABS) {
@@ -114,11 +119,8 @@ public class MainActivity extends AppCompatActivity {
         img_live.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-                String link = sharedPreferences.getString(Constant.PREFERENCES_LIVE_LINK, "");
-
-                Intent i = new Intent(getApplicationContext(), PlayerActivity.class);
-                i.putExtra(PlayerActivity.EXTRAS_VIDEO_ID, link);
-                startActivity(i);
+                String videoId = sharedPreferences.getString(Constant.PREFERENCES_LIVE_LINK, "");
+                openYouTubeVideo(videoId);
             }
         });
         setLiveLink(!link.equals(""));
@@ -167,7 +169,42 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
-        readExtras(getIntent());
+        setIntent(intent);
+        readExtras(intent);
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (mHandler != null)
+            mHandler.removeCallbacksAndMessages(null);
+        mHandler = null;
+        super.onDestroy();
+    }
+
+    /**
+     * Sends a message to the running MainActivity. Safe to call from services and background
+     * threads when the activity isn't running (the message is then dropped).
+     */
+    public static void sendToMainActivity(int what, Object obj) {
+        Handler handler = mHandler;
+        if (handler != null)
+            handler.sendMessage(handler.obtainMessage(what, obj));
+    }
+
+    /**
+     * Opens the live stream in the YouTube app, or the browser if YouTube isn't installed.
+     * Replaces the discontinued YouTube Android Player API.
+     */
+    private void openYouTubeVideo(String videoId) {
+        if (videoId == null || videoId.isEmpty())
+            return;
+        Intent intent = new Intent(Intent.ACTION_VIEW,
+                Uri.parse("https://www.youtube.com/watch?v=" + Uri.encode(videoId)));
+        try {
+            startActivity(intent);
+        } catch (ActivityNotFoundException ex) {
+            Toast.makeText(this, R.string.no_app_to_open_video, Toast.LENGTH_LONG).show();
+        }
     }
 
     private void readExtras(Intent intent) {
@@ -241,11 +278,12 @@ public class MainActivity extends AppCompatActivity {
         return viewPager;
     }
 
-    private void setSpinner(final List<String> years) {
+    private void setSpinner() {
 
         new Thread(new Runnable() {
             @Override
             public void run() {
+                List<String> years = AppHandler.getMatchYears(MainActivity.this);
                 List<String> yearArray = new ArrayList<>();
                 String lastYear = "";
                 for (String year : years) {
@@ -281,7 +319,8 @@ public class MainActivity extends AppCompatActivity {
         } else
             time = sharedPreferences.getLong(Constant.PREFERENCES_LAST_SYNC, AppConfig.DEFAULT_TIME_STAMP);
 
-        setSpinner(AppHandler.callSync(this, time));
+        AppHandler.callSync(this, time);
+        setSpinner();
     }
 
     @Override
@@ -295,19 +334,14 @@ public class MainActivity extends AppCompatActivity {
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
 
-        switch (item.getItemId()) {
-            case R.id.menu_about:
-                Intent i2 = new Intent(getApplicationContext(), AboutUsActivity.class);
-                startActivity(i2);
-                break;
-            case R.id.menu_sync:
-                syncData();
-                break;
-            case R.id.menu_profile:
-                startActivity(new Intent(getApplicationContext(), LoginActivity.class));
-                break;
-            default:
-                return super.onOptionsItemSelected(item);
+        // Resource IDs are not compile-time constants from AGP 8, so a switch can't be used.
+        int id = item.getItemId();
+        if (id == R.id.menu_about) {
+            startActivity(new Intent(getApplicationContext(), AboutUsActivity.class));
+        } else if (id == R.id.menu_sync) {
+            syncData();
+        } else {
+            return super.onOptionsItemSelected(item);
         }
         return true;
     }

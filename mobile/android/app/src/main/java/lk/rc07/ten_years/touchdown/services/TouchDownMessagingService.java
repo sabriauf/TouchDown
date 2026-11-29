@@ -1,13 +1,13 @@
 package lk.rc07.ten_years.touchdown.services;
 
 import android.annotation.TargetApi;
+import android.app.Activity;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.content.pm.PackageManager;
 import android.media.RingtoneManager;
 import android.net.Uri;
 import android.os.Build;
@@ -100,7 +100,7 @@ public class TouchDownMessagingService extends FirebaseMessagingService {
                     getSharedPreferences(Constant.MY_PREFERENCES, Context.MODE_PRIVATE).edit().
                             putLong(Constant.PREFERENCES_LAST_SYNC, AppConfig.DEFAULT_TIME_STAMP).apply();
 
-                    MainActivity.mHandler.sendEmptyMessage(MainActivity.FORCE_SYNC);
+                    MainActivity.sendToMainActivity(MainActivity.FORCE_SYNC, null);
                     return;
                 }
             }
@@ -153,19 +153,18 @@ public class TouchDownMessagingService extends FirebaseMessagingService {
 
                         JSONObject object = respond.getJSONObject(PARAM_OBJECT_LIVE);
                         String link = object.getString(PARAM_LIVE_LINK);
-                        Message msg = new Message();
+                        boolean isLive;
                         if (!link.equals("") && link.contains("=")) {
                             link = link.split("=")[1];
-                            msg.obj = true;
+                            isLive = true;
                         } else
-                            msg.obj = false;
+                            isLive = false;
                         editor.putString(Constant.PREFERENCES_LIVE_LINK, link);
 //                        if (data.showNotification)
 //                            sendNotification(data, remoteMessage.getFrom(), getString(R.string.notification_live));
 
                         editor.apply();
-                        msg.what = MainActivity.LIVE_STREAMING;
-                        MainActivity.mHandler.sendMessage(msg);
+                        MainActivity.sendToMainActivity(MainActivity.LIVE_STREAMING, isLive);
                     }
                 } catch (Exception ex) {
                     ex.printStackTrace();
@@ -207,7 +206,10 @@ public class TouchDownMessagingService extends FirebaseMessagingService {
         intent.putExtra(Constant.EXTRA_FRAGMENT_ID, data.fragment);
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
 
-        PendingIntent pendingIntent = PendingIntent.getActivity(this, 0, intent, PendingIntent.FLAG_IMMUTABLE);
+        // A distinct request code per notification plus FLAG_UPDATE_CURRENT, so each notification
+        // keeps its own extras (e.g. which tab to open) instead of reusing the first one's.
+        PendingIntent pendingIntent = PendingIntent.getActivity(this, data.id, intent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
         Uri defaultSoundUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
 
@@ -236,7 +238,15 @@ public class TouchDownMessagingService extends FirebaseMessagingService {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             notificationBuilder.setColor(getColor(R.color.colorAccent));
         }
-        notificationManager.notify(data.id, notificationBuilder.build());
+        // On Android 13+ the user may have denied POST_NOTIFICATIONS; posting would be dropped
+        // or throw a SecurityException.
+        if (!notificationManager.areNotificationsEnabled())
+            return;
+        try {
+            notificationManager.notify(data.id, notificationBuilder.build());
+        } catch (SecurityException ex) {
+            Log.w(TAG, "Notification permission not granted", ex);
+        }
     }
 
     @TargetApi(Build.VERSION_CODES.O)
@@ -356,26 +366,31 @@ public class TouchDownMessagingService extends FirebaseMessagingService {
     }
 
     private Intent createIntent(Context context, String activity, String url) {
-        Class targetClass;
-        PackageManager pm = context.getPackageManager();
-        Intent intent = pm.getLaunchIntentForPackage(context.getApplicationContext().getPackageName());
+        Class<?> targetClass;
+        Intent intent;
 
-        if (!url.equals("")) {
+        intent = new Intent(this, MainActivity.class);
+        if (url != null && !url.equals("")) {
             try {
-                intent = new Intent(Intent.ACTION_VIEW, Uri.parse(URLDecoder.decode(url, "UTF-8")));
-            } catch (UnsupportedEncodingException e) {
+                Uri uri = Uri.parse(URLDecoder.decode(url, "UTF-8"));
+                // Only open web links from push payloads.
+                if ("https".equalsIgnoreCase(uri.getScheme()) || "http".equalsIgnoreCase(uri.getScheme()))
+                    intent = new Intent(Intent.ACTION_VIEW, uri);
+            } catch (UnsupportedEncodingException | IllegalArgumentException e) {
                 e.printStackTrace();
             }
-        } else if (!activity.equals("")) {
+        } else if (activity != null && !activity.equals("")) {
             try {
+                // Only allow this app's own activities to be opened from a push payload.
                 targetClass = Class.forName(activity);
-                intent = new Intent(context, targetClass);
-                intent.setAction(Intent.ACTION_SEND);
+                if (Activity.class.isAssignableFrom(targetClass)
+                        && activity.startsWith(R.class.getPackage().getName() + ".")) {
+                    intent = new Intent(context, targetClass);
+                    intent.setAction(Intent.ACTION_SEND);
+                }
             } catch (ClassNotFoundException e) {
                 e.printStackTrace();
             }
-        } else {
-            intent = new Intent(this, MainActivity.class);
         }
 
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);

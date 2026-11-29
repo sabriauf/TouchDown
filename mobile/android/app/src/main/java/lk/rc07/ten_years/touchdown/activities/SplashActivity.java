@@ -7,6 +7,7 @@ import android.os.Bundle;
 import android.view.Window;
 
 import lk.rc07.ten_years.touchdown.R;
+import lk.rc07.ten_years.touchdown.utils.EdgeToEdgeHelper;
 
 public class SplashActivity extends AppCompatActivity {
 
@@ -15,6 +16,7 @@ public class SplashActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         requestWindowFeature(Window.FEATURE_NO_TITLE);
         setContentView(R.layout.activity_splash);
+        EdgeToEdgeHelper.applySystemBarInsets(this);
 
 //        ImageViewAutoHeight img_tag = (ImageViewAutoHeight) findViewById(R.id.img_tag);
 //        Animation animZoomOut = AnimationUtils.loadAnimation(getApplicationContext(),

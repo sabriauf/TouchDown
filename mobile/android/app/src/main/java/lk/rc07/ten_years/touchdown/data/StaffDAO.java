@@ -68,11 +68,11 @@ public class StaffDAO extends DBManager {
 
     private static Staff cursorToStaff(Cursor cursor) {
         Staff staff = new Staff();
-        staff.setId(cursor.getInt(cursor.getColumnIndex(DBContact.PlayerStaffTable.COLUMN_STAFF_ID)));
-        staff.setOrder(cursor.getInt(cursor.getColumnIndex(DBContact.PlayerStaffTable.COLUMN_ORDER)));
-        staff.setName(cursor.getString(cursor.getColumnIndex(DBContact.PlayerStaffTable.COLUMN_NAME)));
-        staff.setStatus(cursor.getString(cursor.getColumnIndex(DBContact.PlayerStaffTable.COLUMN_STATUS)));
-        staff.setPosition(cursor.getString(cursor.getColumnIndex(DBContact.PlayerStaffTable.COLUMN_POSITION)));
+        staff.setId(cursor.getInt(cursor.getColumnIndexOrThrow(DBContact.PlayerStaffTable.COLUMN_STAFF_ID)));
+        staff.setOrder(cursor.getInt(cursor.getColumnIndexOrThrow(DBContact.PlayerStaffTable.COLUMN_ORDER)));
+        staff.setName(cursor.getString(cursor.getColumnIndexOrThrow(DBContact.PlayerStaffTable.COLUMN_NAME)));
+        staff.setStatus(cursor.getString(cursor.getColumnIndexOrThrow(DBContact.PlayerStaffTable.COLUMN_STATUS)));
+        staff.setPosition(cursor.getString(cursor.getColumnIndexOrThrow(DBContact.PlayerStaffTable.COLUMN_POSITION)));
         return staff;
     }
 }

@@ -2,6 +2,7 @@ package lk.rc07.ten_years.touchdown.data;
 
 import android.content.ContentValues;
 import android.database.Cursor;
+import android.database.sqlite.SQLiteDatabase;
 
 import java.util.ArrayList;
 import java.util.Date;
@@ -20,41 +21,16 @@ import lk.rc07.ten_years.touchdown.models.Position;
 
 public class PlayerPositionDAO extends DBManager {
 
-    private static int getPlayerPosId(int posId, int matchId) {
-
-        int playerPosId = -1;
-
-        String WHERE_CLAUSE = DBContact.PlayerPositionTable.COLUMN_POS_ID + " =? AND "
-                + DBContact.PlayerPositionTable.COLUMN_MATCH_ID + " =?";
-
-        String[] WHERE_ARGS = new String[]{String.valueOf(posId), String.valueOf(matchId)};
-
-        Cursor cursor = mDatabase.query(DBContact.PlayerPositionTable.TABLE_NAME, null, WHERE_CLAUSE
-                , WHERE_ARGS, null, null, null);
-        if (cursor.moveToFirst())
-            playerPosId = cursor.getInt(cursor.getColumnIndex(DBContact.PlayerPositionTable.COLUMN_POS_ID));
-        cursor.close();
-        return playerPosId;
-    }
-
     public static boolean addPlayerPosition(PlayerPosition playerPos) {
-
+        // The table's key is (player, match). Insert or replace on that key, so a player's
+        // position change for a match is saved. The old lookup searched by (position, match),
+        // missed the existing row, and the insert then failed with a UNIQUE constraint error.
         ContentValues values = new ContentValues();
-
-        int playerPosId = getPlayerPosId(playerPos.getIdPosition(), playerPos.getIdMatch());
-
-        if (playerPosId == -1) {
-            values.put(DBContact.PlayerPositionTable.COLUMN_MATCH_ID, playerPos.getIdMatch());
-            values.put(DBContact.PlayerPositionTable.COLUMN_PLAYER_ID, playerPos.getIdPlayer());
-            values.put(DBContact.PlayerPositionTable.COLUMN_POS_ID, playerPos.getIdPosition());
-            return (mDatabase.insert(DBContact.PlayerPositionTable.TABLE_NAME, null, values) != -1);
-        } else {
-            values.put(DBContact.PlayerPositionTable.COLUMN_POS_ID, playerPos.getIdPosition());
-            String WHERE_CLAUSE = DBContact.PlayerPositionTable.COLUMN_PLAYER_ID + "=? and "
-                    + DBContact.PlayerPositionTable.COLUMN_MATCH_ID + " =?";
-            String[] WHERE_ARGS = {String.valueOf(playerPos.getIdPlayer()), String.valueOf(playerPos.getIdMatch())};
-            return mDatabase.update(DBContact.PlayerPositionTable.TABLE_NAME, values, WHERE_CLAUSE, WHERE_ARGS) == 1;
-        }
+        values.put(DBContact.PlayerPositionTable.COLUMN_MATCH_ID, playerPos.getIdMatch());
+        values.put(DBContact.PlayerPositionTable.COLUMN_PLAYER_ID, playerPos.getIdPlayer());
+        values.put(DBContact.PlayerPositionTable.COLUMN_POS_ID, playerPos.getIdPosition());
+        return mDatabase.insertWithOnConflict(DBContact.PlayerPositionTable.TABLE_NAME, null, values,
+                SQLiteDatabase.CONFLICT_REPLACE) != -1;
     }
 
     public static List<AdapterPlayer> getPlayersForMatch(int teamId) {
@@ -130,7 +106,7 @@ public class PlayerPositionDAO extends DBManager {
     private static List<AdapterPlayer> getAdapterPlayers(Cursor cursor) {
         List<AdapterPlayer> players = new ArrayList<>();
         while (cursor.moveToNext()) {
-            int posId = cursor.getInt(cursor.getColumnIndex(DBContact.PlayerPositionTable.COLUMN_POS_ID));
+            int posId = cursor.getInt(cursor.getColumnIndexOrThrow(DBContact.PlayerPositionTable.COLUMN_POS_ID));
             AdapterPlayer player = new AdapterPlayer();
             player.setPlayer(PlayerDAO.cursorToPlayer(cursor));
             player.setPosition(PositionDAO.getPosition(posId));
@@ -178,7 +154,7 @@ public class PlayerPositionDAO extends DBManager {
                 , WHERE_ARGS, null, null, null);
 
         if (cursor.moveToFirst()) {
-            int posId = cursor.getInt(cursor.getColumnIndex(DBContact.PlayerPositionTable.COLUMN_POS_ID));
+            int posId = cursor.getInt(cursor.getColumnIndexOrThrow(DBContact.PlayerPositionTable.COLUMN_POS_ID));
             position = PositionDAO.getPosition(posId);
         }
         cursor.close();
@@ -207,7 +183,7 @@ public class PlayerPositionDAO extends DBManager {
 //                , WHERE_ARGS, null, null, null);
 //
 //        while (cursor.moveToNext()) {
-//            int posId = cursor.getInt(cursor.getColumnIndex(DBContact.PlayerPositionTable.COLUMN_POS_ID));
+//            int posId = cursor.getInt(cursor.getColumnIndexOrThrow(DBContact.PlayerPositionTable.COLUMN_POS_ID));
 //            position.add(PositionDAO.getPosition(posId));
 //        }
 //        cursor.close();
@@ -245,8 +221,8 @@ public class PlayerPositionDAO extends DBManager {
 
         while (cursor.moveToNext()) {
             AdapterPlayer adapterPlayer = new AdapterPlayer();
-            adapterPlayer.setPlayer(PlayerDAO.getPlayer(cursor.getInt(cursor.getColumnIndex(DBContact.PlayerPositionTable.COLUMN_PLAYER_ID))));
-            adapterPlayer.setPosition(PositionDAO.getPosition(cursor.getInt(cursor.getColumnIndex(DBContact.PlayerPositionTable.COLUMN_POS_ID))));
+            adapterPlayer.setPlayer(PlayerDAO.getPlayer(cursor.getInt(cursor.getColumnIndexOrThrow(DBContact.PlayerPositionTable.COLUMN_PLAYER_ID))));
+            adapterPlayer.setPosition(PositionDAO.getPosition(cursor.getInt(cursor.getColumnIndexOrThrow(DBContact.PlayerPositionTable.COLUMN_POS_ID))));
             adapterPlayers.add(adapterPlayer);
         }
         cursor.close();
@@ -260,10 +236,10 @@ public class PlayerPositionDAO extends DBManager {
 
     static PlayerPosition cursorToPositions(Cursor cursor) {
         PlayerPosition position = new PlayerPosition();
-        int id = cursor.getInt(cursor.getColumnIndex(DBContact.PlayerPositionTable.COLUMN_MATCH_ID));
+        int id = cursor.getInt(cursor.getColumnIndexOrThrow(DBContact.PlayerPositionTable.COLUMN_MATCH_ID));
         position.setIdMatch(id);
-        position.setIdPlayer(cursor.getInt(cursor.getColumnIndex(DBContact.PlayerPositionTable.COLUMN_PLAYER_ID)));
-        position.setIdPosition(cursor.getInt(cursor.getColumnIndex(DBContact.PlayerPositionTable.COLUMN_POS_ID)));
+        position.setIdPlayer(cursor.getInt(cursor.getColumnIndexOrThrow(DBContact.PlayerPositionTable.COLUMN_PLAYER_ID)));
+        position.setIdPosition(cursor.getInt(cursor.getColumnIndexOrThrow(DBContact.PlayerPositionTable.COLUMN_POS_ID)));
         return position;
     }
 }

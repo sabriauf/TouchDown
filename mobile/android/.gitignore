@@ -10,3 +10,7 @@
 
 .idea/instapk.xml
 instapk.log*
+# Release signing secrets
+keystore.properties
+*.jks
+*.keystore
