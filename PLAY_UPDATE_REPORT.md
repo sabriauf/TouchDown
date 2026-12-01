@@ -24,7 +24,7 @@ These come from the official docs at developer.android.com and the Play Console 
   - The build is now Java 17 with the `plugins {}` DSL.
   - Repositories moved to `settings.gradle`, and the dead jcenter and Fabric repositories are gone.
 - **SDK levels:** `compileSdk 36`, `targetSdk 36`. **`minSdk` 16 → 23**, because current Firebase and AndroidX require it. Android 5.x devices keep getting the old version from Play.
-- **Version:** **`versionCode` 46**, `versionName` 1.2.18. Play Console already had 44, and 46 replaces the 45 build.
+- **Version:** **`versionCode` 47**, `versionName` 1.2.19. Version 46 was rejected by Play review, so 47 replaces it.
 - **AGP 8 requirements:** `namespace`, `buildConfig`/`resValues` build features, flavor `dimension`, `base.archivesName`. Jetifier is off.
 - **Dependencies:**
   - **Firebase:** BoM 34.4.0 (messaging, analytics, crashlytics). The Crashlytics plugin is 3.0.6, and google-services is 4.4.4.
@@ -69,11 +69,11 @@ These come from the official docs at developer.android.com and the Play Console 
 ## 3. Build and test results
 | Task | Result |
 |---|---|
-| `bundleProductionRelease` and `bundleStagingRelease` | ✅ Pass. **Output: `mobile/android/app/build/outputs/bundle/productionRelease/TouchDown-46-production-release.aab` (signed with the `touchdown` upload key)** |
+| `bundleProductionRelease` and `bundleStagingRelease` | ✅ Pass. **Output: `mobile/android/app/build/outputs/bundle/productionRelease/TouchDown-47-production-release.aab` (signed with the `touchdown` upload key)** |
 | `assembleProductionDebug` | ✅ Pass |
 | Unit tests in both flavors | ✅ 1/1 pass, but the only test is the template `ExampleUnitTest`. |
 | Full `lintProductionRelease` | ✅ **0 errors** (was 80). 154 warnings remain, mostly accessibility labels, RTL and unused resources. |
-| Merged manifest | targetSdk 36, minSdk 23, versionCode 46, no `AD_ID`, no Facebook SDK, cleartext blocked |
+| Merged manifest | targetSdk 36, minSdk 23, versionCode 47, no `AD_ID`, no Facebook SDK, cleartext blocked |
 | 16 KB alignment | ✅ All ABIs |
 
 **On-device test (Pixel 9 Pro XL, Android 17):**
