@@ -18,6 +18,7 @@ import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
 import android.util.Log;
 
+import com.bumptech.glide.Glide;
 import com.google.firebase.messaging.FirebaseMessaging;
 import com.google.firebase.messaging.FirebaseMessagingService;
 import com.google.firebase.messaging.RemoteMessage;
@@ -28,6 +29,7 @@ import org.json.JSONObject;
 
 import java.io.UnsupportedEncodingException;
 import java.net.URLDecoder;
+import java.util.concurrent.TimeUnit;
 
 import lk.rc07.ten_years.touchdown.R;
 import lk.rc07.ten_years.touchdown.activities.MainActivity;
@@ -48,6 +50,7 @@ import lk.rc07.ten_years.touchdown.models.Match;
 import lk.rc07.ten_years.touchdown.models.Score;
 import lk.rc07.ten_years.touchdown.utils.AppHandler;
 import lk.rc07.ten_years.touchdown.utils.ScoreObserver;
+import lk.rc07.ten_years.touchdown.utils.TriviaStore;
 
 /**
  * Created by Sabri on 12/13/2016. handling fcm
@@ -73,9 +76,33 @@ public class TouchDownMessagingService extends FirebaseMessagingService {
     private static final String PARAM_LIVE_LINK = "link";
     private static final String PARAM_PUSH_SHOW = "show";
     private static final String PARAM_SYNC_VALUE = "sync";
+    private static final String PARAM_PUSH_TYPE = "type";
+    private static final String PARAM_PUSH_IMAGE = "image";
+    private static final String PARAM_TYPE_TRIVIA = "trivia";
 
     //instances
     private Gson gson = null;
+
+    private void saveTrivia(NotificationData data, String imageUrl) {
+        // Only https images load: cleartext traffic is blocked app-wide.
+        if (imageUrl != null && !imageUrl.trim().toLowerCase().startsWith("https://"))
+            imageUrl = null;
+        else if (imageUrl != null)
+            imageUrl = imageUrl.trim();
+
+        TriviaStore.save(this, data.title, data.message, imageUrl);
+
+        // Download the picture now so it shows straight away, even offline, when the app opens.
+        if (imageUrl != null) {
+            try {
+                Glide.with(getApplicationContext()).downloadOnly().load(imageUrl).submit()
+                        .get(15, TimeUnit.SECONDS);
+            } catch (Exception ex) {
+                Log.w(TAG, "Couldn't pre-download trivia image", ex);
+            }
+        }
+        MainActivity.sendToMainActivity(MainActivity.SHOW_TRIVIA, null);
+    }
 
     /**
      * Called when message is received.
@@ -106,6 +133,11 @@ public class TouchDownMessagingService extends FirebaseMessagingService {
             }
 
             NotificationData data = new NotificationData(remoteMessage);
+
+            // Daily trivia: the notification shows only the text; the picture is shown in the app
+            // the next time it's opened (see MainActivity.showUnseenTrivia).
+            if (PARAM_TYPE_TRIVIA.equals(remoteMessage.getData().get(PARAM_PUSH_TYPE)))
+                saveTrivia(data, remoteMessage.getData().get(PARAM_PUSH_IMAGE));
 
             String value = data.object;
             if (value != null && !value.equals("")) {
@@ -148,6 +180,15 @@ public class TouchDownMessagingService extends FirebaseMessagingService {
                         } catch (Exception ex) {
                             ex.printStackTrace();
                         }
+                    } else if (respond.has(PARAM_TYPE_TRIVIA)) {
+                        // Trivia sent from the push form's Object field:
+                        // {"trivia": {"image": "https://..."}}, with the text in Title and Message.
+                        JSONObject trivia = respond.optJSONObject(PARAM_TYPE_TRIVIA);
+                        String image = trivia != null && trivia.has(PARAM_PUSH_IMAGE)
+                                ? trivia.optString(PARAM_PUSH_IMAGE) : null;
+                        saveTrivia(data, image);
+                        if (data.showNotification)
+                            sendNotification(data, remoteMessage.getFrom(), getString(R.string.notification_messages));
                     } else if (respond.has(PARAM_OBJECT_LIVE)) {
                         SharedPreferences.Editor editor = getSharedPreferences(Constant.MY_PREFERENCES, Context.MODE_PRIVATE).edit();
 
@@ -384,7 +425,7 @@ public class TouchDownMessagingService extends FirebaseMessagingService {
                 // Only allow this app's own activities to be opened from a push payload.
                 targetClass = Class.forName(activity);
                 if (Activity.class.isAssignableFrom(targetClass)
-                        && activity.startsWith(R.class.getPackage().getName() + ".")) {
+                        && activity.startsWith("lk.rc07.ten_years.touchdown.activities.")) {
                     intent = new Intent(context, targetClass);
                     intent.setAction(Intent.ACTION_SEND);
                 }

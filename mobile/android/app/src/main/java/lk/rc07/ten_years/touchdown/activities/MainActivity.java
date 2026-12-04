@@ -23,6 +23,7 @@ import androidx.core.app.NotificationManagerCompat;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.viewpager.widget.ViewPager;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
 import android.os.Bundle;
@@ -59,6 +60,7 @@ import lk.rc07.ten_years.touchdown.fragments.PlayersFragment;
 import lk.rc07.ten_years.touchdown.fragments.StandingFragment;
 import lk.rc07.ten_years.touchdown.utils.AppHandler;
 import lk.rc07.ten_years.touchdown.utils.PageBuilder;
+import lk.rc07.ten_years.touchdown.utils.TriviaDialog;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -67,6 +69,10 @@ public class MainActivity extends AppCompatActivity {
     public static final int REFRESH_TABS = 1001;
     public static final int LIVE_STREAMING = 1002;
     public static final int FORCE_SYNC = 1003;
+    public static final int SHOW_TRIVIA = 1004;
+
+    private AlertDialog triviaDialog;
+    private boolean resumed;
 
     //instances
     private PageAdapter adapter;
@@ -109,6 +115,8 @@ public class MainActivity extends AppCompatActivity {
                     setLiveLink(isLive);
                 } else if (message.what == FORCE_SYNC) {
                     syncData();
+                } else if (message.what == SHOW_TRIVIA && resumed) {
+                    showUnseenTrivia();
                 }
                 return false;
             }
@@ -174,7 +182,29 @@ public class MainActivity extends AppCompatActivity {
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        resumed = true;
+        showUnseenTrivia();
+    }
+
+    @Override
+    protected void onPause() {
+        resumed = false;
+        super.onPause();
+    }
+
+    /** Shows the daily trivia received by push the first time the app is opened after it. */
+    private void showUnseenTrivia() {
+        if (triviaDialog != null && triviaDialog.isShowing())
+            return;
+        triviaDialog = TriviaDialog.showIfUnseen(this);
+    }
+
+    @Override
     protected void onDestroy() {
+        if (triviaDialog != null && triviaDialog.isShowing())
+            triviaDialog.dismiss();
         if (mHandler != null)
             mHandler.removeCallbacksAndMessages(null);
         mHandler = null;

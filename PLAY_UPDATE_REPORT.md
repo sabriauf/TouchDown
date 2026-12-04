@@ -24,7 +24,7 @@ These come from the official docs at developer.android.com and the Play Console 
   - The build is now Java 17 with the `plugins {}` DSL.
   - Repositories moved to `settings.gradle`, and the dead jcenter and Fabric repositories are gone.
 - **SDK levels:** `compileSdk 36`, `targetSdk 36`. **`minSdk` 16 → 23**, because current Firebase and AndroidX require it. Android 5.x devices keep getting the old version from Play.
-- **Version:** **`versionCode` 47**, `versionName` 1.2.19. Version 46 was rejected by Play review, so 47 replaces it.
+- **Version:** 47 (1.2.19) is released without shrinking. **48 (1.2.20)** turns on R8 code shrinking and obfuscation (not uploaded yet).
 - **AGP 8 requirements:** `namespace`, `buildConfig`/`resValues` build features, flavor `dimension`, `base.archivesName`. Jetifier is off.
 - **Dependencies:**
   - **Firebase:** BoM 34.4.0 (messaging, analytics, crashlytics). The Crashlytics plugin is 3.0.6, and google-services is 4.4.4.
@@ -69,11 +69,11 @@ These come from the official docs at developer.android.com and the Play Console 
 ## 3. Build and test results
 | Task | Result |
 |---|---|
-| `bundleProductionRelease` and `bundleStagingRelease` | ✅ Pass. **Output: `mobile/android/app/build/outputs/bundle/productionRelease/TouchDown-47-production-release.aab` (signed with the `touchdown` upload key)** |
+| `bundleProductionRelease` and `bundleStagingRelease` | ✅ Pass. **Output: `mobile/android/app/build/outputs/bundle/productionRelease/TouchDown-48-production-release.aab` (signed with the `touchdown` upload key)** |
 | `assembleProductionDebug` | ✅ Pass |
 | Unit tests in both flavors | ✅ 1/1 pass, but the only test is the template `ExampleUnitTest`. |
 | Full `lintProductionRelease` | ✅ **0 errors** (was 80). 154 warnings remain, mostly accessibility labels, RTL and unused resources. |
-| Merged manifest | targetSdk 36, minSdk 23, versionCode 47, no `AD_ID`, no Facebook SDK, cleartext blocked |
+| Merged manifest | targetSdk 36, minSdk 23, versionCode 48, no `AD_ID`, no Facebook SDK, cleartext blocked |
 | 16 KB alignment | ✅ All ABIs |
 
 **On-device test (Pixel 9 Pro XL, Android 17):**
@@ -106,3 +106,51 @@ These come from the official docs at developer.android.com and the Play Console 
 2. **Dead links.** `www.bradbyexpress.com` (the server's `redirect_url`) and `www.MurcLive.com` (the live-fragment button) don't resolve anymore. Update them in `AppConfig` or on the server, or hide the MurcLive button.
 3. **Add real tests.** Cover `ReadSyncJson`, `TimeFormatter` and `AppHandler.getResultString`. The only existing test is the template.
 4. **Lint warnings:** 32 images lack content descriptions (accessibility), and there are hard-coded strings and unused resources.
+
+## 6. Version 48: R8 code shrinking (Play warning "DEX code optimization below threshold", fix by Feb 2027)
+- `minifyEnabled true` and `shrinkResources true` for release builds.
+- New keep rules in `app/proguard-rules.pro`:
+  - Gson maps server JSON by field name, so `models.**`, `ReadSyncJson$MetaData` and `SynchronizeData$JsonStatus` keep their names.
+  - Enum constants keep their names.
+  - Line numbers are kept so Crashlytics traces stay readable.
+- Removed outdated Glide/DexGuard rules; Glide, Gson and Firebase ship their own.
+- The push-payload activity check now uses the fixed package `lk.rc07.ten_years.touchdown.activities.` instead of reading `R.class`'s package at run time.
+- **Result:**
+  - The bundle shrank from 9.7 MB to 6.8 MB.
+  - 3660 of 3849 classes are obfuscated.
+  - The mapping file is inside the AAB, so Play picks it up automatically.
+- **Test before release:**
+  - sync
+  - the match list, match summary tabs and team sheets
+  - push notifications
+
+## 7. Version 48: daily trivia push
+**How it works:**
+- A data push with `"type": "trivia"` still shows the usual text notification (title and message, no picture).
+- The app saves the trivia and downloads its picture straight away.
+- The next time the app opens, or immediately if it's already open, a popup shows the picture, title and message. It's shown once.
+- **Share** opens the Android share sheet with:
+  - the picture;
+  - the notification title and message;
+  - "Get the TouchDown app: <Play Store link>", which is clickable.
+- If several trivia arrive before the app is opened, only the newest is shown.
+
+**Payload (data-only push, no `notification` block):**
+```json
+{
+  "type": "trivia",
+  "id": "1203",
+  "title": "Rugby Trivia",
+  "message": "Which year did Royal College first win the Bradby Shield?",
+  "image": "https://touchdownroyal.com/trivia/2026-12-03.jpg"
+}
+```
+- `image` must be https.
+- Don't use `cover`, because that puts the picture in the notification.
+- `id` must be a number. Use a different one each day so notifications don't replace each other.
+
+**Files:**
+- New: `utils/TriviaStore`, `utils/TriviaDialog`, `res/layout/dialog_trivia.xml`, `res/xml/file_paths.xml`, `TriviaShareTextTest`.
+- Changed: `TouchDownMessagingService`, `MainActivity`, the manifest (FileProvider) and `strings.xml`.
+
+**Not tested yet:** a real trivia push on the phone. adb can't fake an FCM message, so a test push has to be sent from the server.

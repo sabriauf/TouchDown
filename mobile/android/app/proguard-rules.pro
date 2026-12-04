@@ -16,16 +16,21 @@
 #   public *;
 #}
 
--keepattributes Signature
--keep class sun.misc.Unsafe { *; }
--keep class com.google.gson.examples.android.model.** { *; }
+# Glide 4.16, Gson 2.13 and Firebase ship their own R8 rules, so none are needed for them here.
 
--keep public class * implements com.bumptech.glide.module.GlideModule
--keep public class * extends com.bumptech.glide.module.AppGlideModule
--keep public enum com.bumptech.glide.load.ImageHeaderParser$** {
-  **[] $VALUES;
-  public *;
-}
+# ---- TouchDown R8 rules (added with minifyEnabled, version 48) ----
 
-# for DexGuard only
--keepresourcexmlelements manifest/application/meta-data@value=GlideModule
+# Readable Crashlytics stack traces: keep file names and line numbers.
+-keepattributes SourceFile,LineNumberTable,Signature,InnerClasses,EnclosingMethod,*Annotation*
+-renamesourcefileattribute SourceFile
+
+# Gson maps the server's JSON to these classes by field name (no @SerializedName),
+# so their fields, constructors and enum constants must keep their names.
+-keep class lk.rc07.ten_years.touchdown.models.** { *; }
+-keep class lk.rc07.ten_years.touchdown.utils.ReadSyncJson$MetaData { *; }
+-keep class lk.rc07.ten_years.touchdown.utils.SynchronizeData$JsonStatus { *; }
+-keepclassmembers enum lk.rc07.ten_years.touchdown.** { *; }
+
+# Gson TypeToken anonymous subclasses need their generic signature.
+-keep,allowobfuscation,allowshrinking class com.google.gson.reflect.TypeToken
+-keep,allowobfuscation,allowshrinking class * extends com.google.gson.reflect.TypeToken

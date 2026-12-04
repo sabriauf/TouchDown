@@ -64,4 +64,9 @@
     <string name="match_photos_open">View photos on Facebook</string>
     <string name="match_photos_none">No photos for this match yet.</string>
     <string name="no_app_to_open_link">No app found to open this link.</string>
+    <string name="trivia_heading">Today\'s trivia</string>
+    <string name="trivia_image_description">Trivia picture</string>
+    <string name="trivia_close">Close</string>
+    <string name="trivia_share">Share</string>
+    <string name="trivia_share_app_link">Get the TouchDown app: %1$s</string>
 </resources>
