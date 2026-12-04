@@ -14,8 +14,8 @@ android {
         minSdk 23
         // Google Play: new apps and app updates must target API 36 from 31 Aug 2026.
         targetSdk 36
-        versionCode 48
-        versionName "1.2.20"
+        versionCode 49
+        versionName "1.2.21"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         base.archivesName = "TouchDown-$versionCode"
     }
