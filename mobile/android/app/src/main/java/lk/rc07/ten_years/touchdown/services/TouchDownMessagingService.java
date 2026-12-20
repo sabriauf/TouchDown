@@ -139,6 +139,14 @@ public class TouchDownMessagingService extends FirebaseMessagingService {
 
             NotificationData data = new NotificationData(remoteMessage);
 
+            // Fan poll push: the data has a "poll" field, {"id": "4", "status": "live"} or just the id.
+            if (remoteMessage.getData().containsKey(PARAM_OBJECT_POLL)) {
+                int pollId = readPollId(remoteMessage.getData().get(PARAM_OBJECT_POLL));
+                if (pollId > 0 && data.showNotification)
+                    sendPollNotification(data, pollId);
+                return;
+            }
+
             // Daily trivia: the notification shows only the text; the picture is shown in the app
             // the next time it's opened (see MainActivity.showUnseenTrivia).
             if (PARAM_TYPE_TRIVIA.equals(remoteMessage.getData().get(PARAM_PUSH_TYPE)))
@@ -188,8 +196,7 @@ public class TouchDownMessagingService extends FirebaseMessagingService {
                     } else if (respond.has(PARAM_OBJECT_POLL)) {
                         // fan_poll (live) and fan_poll_result (completed):
                         // {"poll": {"id": "4", "status": "live"}}, with the question as the message.
-                        JSONObject poll = respond.optJSONObject(PARAM_OBJECT_POLL);
-                        int pollId = poll != null ? poll.optInt(PARAM_PUSH_ID, -1) : -1;
+                        int pollId = readPollId(respond.opt(PARAM_OBJECT_POLL));
                         if (pollId > 0 && data.showNotification)
                             sendPollNotification(data, pollId);
                     } else if (respond.has(PARAM_TYPE_TRIVIA)) {
@@ -264,6 +271,28 @@ public class TouchDownMessagingService extends FirebaseMessagingService {
         PendingIntent pendingIntent = PendingIntent.getActivity(this, data.id, intent,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         sendNotification(data, topic, name, pendingIntent);
+    }
+
+    /**
+     * Reads the poll id from a push's poll value: a JSON object {"id": "4", ...} (or its text), or the
+     * id alone (4 or "4"). Returns -1 when there's no usable id.
+     */
+    static int readPollId(Object value) {
+        try {
+            if (value instanceof JSONObject)
+                return ((JSONObject) value).optInt(PARAM_PUSH_ID, -1);
+            if (value instanceof Number)
+                return ((Number) value).intValue();
+            if (value instanceof String) {
+                String text = ((String) value).trim();
+                if (text.startsWith("{"))
+                    return new JSONObject(text).optInt(PARAM_PUSH_ID, -1);
+                return Integer.parseInt(text);
+            }
+        } catch (Exception ex) {
+            Log.w(TAG, "Bad poll id in push: " + value);
+        }
+        return -1;
     }
 
     /** A fan poll push opens the poll, on top of the main screen so Back returns to the app. */
