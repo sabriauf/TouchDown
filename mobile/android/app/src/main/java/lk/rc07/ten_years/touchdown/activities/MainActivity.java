@@ -144,6 +144,9 @@ public class MainActivity extends AppCompatActivity {
 
         syncData();
         readExtras(getIntent());
+        // A fan_poll push is missed when the app is closed, so check for a poll waiting for a vote.
+        if (savedInstanceState == null)
+            FanPollActivity.openUnvotedPoll(this);
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             checkNotificationsPermission();
@@ -368,6 +371,8 @@ public class MainActivity extends AppCompatActivity {
         int id = item.getItemId();
         if (id == R.id.menu_about) {
             startActivity(new Intent(getApplicationContext(), AboutUsActivity.class));
+        } else if (id == R.id.menu_fan_polls) {
+            startActivity(new Intent(getApplicationContext(), FanPollActivity.class));
         } else if (id == R.id.menu_sync) {
             syncData();
         } else {

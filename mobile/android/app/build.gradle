@@ -70,6 +70,8 @@ android {
             dimension "default"
             buildConfigField('String', 'DEFAULT_URL', '"https://touchdownroyal.com/touchdown_test"')
             buildConfigField('String', 'TOPIC', '"test2"')
+            // JSON API (fan polls). The test API is on dev.touchdownroyal.com.
+            buildConfigField('String', 'API_URL', '"https://dev.touchdownroyal.com"')
 //            applicationId = "lk.rc07.ten_years.touchdown.test"
             resValue "string", "app_name", "TestTouchDown"
         }
@@ -77,6 +79,8 @@ android {
             dimension "default"
             buildConfigField('String', 'DEFAULT_URL', '"https://touchdownroyal.com"')
             buildConfigField('String', 'TOPIC', '"android"')
+            // JSON API (fan polls). Assumed to be served from the main site: confirm before release.
+            buildConfigField('String', 'API_URL', '"https://touchdownroyal.com"')
 //            applicationId = "lk.rc07.ten_years.touchdown.live"
             resValue "string", "app_name", "TouchDown"
         }

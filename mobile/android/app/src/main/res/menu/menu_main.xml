@@ -8,6 +8,12 @@
         <!--app:showAsAction="collapseActionView" />-->
 
     <item
+        android:id="@+id/menu_fan_polls"
+        android:title="@string/fan_polls_menu"
+        android:orderInCategory="12"
+        app:showAsAction="collapseActionView" />
+
+    <item
         android:id="@+id/menu_sync"
         android:title="@string/sync_now"
         android:orderInCategory="13"

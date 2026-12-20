@@ -77,6 +77,12 @@
             android:label="@string/title_activity_match_summary"
             android:theme="@style/AppTheme"
             android:exported="false"/>
+        <activity
+            android:name=".activities.FanPollActivity"
+            android:configChanges="keyboard|orientation|screenSize|keyboardHidden|layoutDirection|locale"
+            android:launchMode="singleTop"
+            android:theme="@style/MyAlertDialogStyle"
+            android:exported="false"/>
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

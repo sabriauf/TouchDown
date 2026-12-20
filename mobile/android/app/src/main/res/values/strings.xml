@@ -69,4 +69,30 @@
     <string name="trivia_close">Close</string>
     <string name="trivia_share">Share</string>
     <string name="trivia_share_app_link">Get the TouchDown app: %1$s</string>
+
+    <!-- Fan polls -->
+    <string name="fan_poll_heading">Fan poll</string>
+    <string name="fan_polls_heading">Fan polls</string>
+    <string name="fan_polls_menu">Fan polls</string>
+    <string name="fan_poll_close">Close</string>
+    <string name="fan_poll_retry">Try again</string>
+    <string name="fan_poll_channel">Fan polls</string>
+    <string name="fan_poll_notification_text">Tap to vote</string>
+    <string name="fan_poll_closes_in">Voting closes in %1$s</string>
+    <string name="fan_poll_open">Voting open</string>
+    <string name="fan_poll_closed">Voting closed</string>
+    <string name="fan_poll_final_results">Voting closed · Final results</string>
+    <string name="fan_poll_vote_to_see">Vote to see the results.</string>
+    <string name="fan_poll_you_voted">You voted. Results so far.</string>
+    <string name="fan_poll_results_until">Results shown until %1$s</string>
+    <string name="fan_poll_your_vote">%1$s  ✓ Your vote</string>
+    <string name="fan_poll_winner">%1$s  🏆</string>
+    <plurals name="fan_poll_votes">
+        <item quantity="one">%1$d vote</item>
+        <item quantity="other">%1$d votes</item>
+    </plurals>
+    <string name="fan_poll_none">No polls right now.</string>
+    <string name="fan_poll_gone">This poll has ended and its results are no longer available.</string>
+    <string name="fan_poll_offline">Couldn\'t reach the server. Check your connection and try again.</string>
+    <string name="fan_poll_error">Something went wrong. Please try again.</string>
 </resources>

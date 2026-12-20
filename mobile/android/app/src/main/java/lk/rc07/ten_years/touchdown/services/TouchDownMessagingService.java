@@ -32,6 +32,7 @@ import java.net.URLDecoder;
 import java.util.concurrent.TimeUnit;
 
 import lk.rc07.ten_years.touchdown.R;
+import lk.rc07.ten_years.touchdown.activities.FanPollActivity;
 import lk.rc07.ten_years.touchdown.activities.MainActivity;
 import lk.rc07.ten_years.touchdown.config.AppConfig;
 import lk.rc07.ten_years.touchdown.config.Constant;
@@ -79,6 +80,10 @@ public class TouchDownMessagingService extends FirebaseMessagingService {
     private static final String PARAM_PUSH_TYPE = "type";
     private static final String PARAM_PUSH_IMAGE = "image";
     private static final String PARAM_TYPE_TRIVIA = "trivia";
+    private static final String PARAM_OBJECT_POLL = "poll";
+    private static final String CHANNEL_FAN_POLLS = "fan_polls";
+    /** Keeps fan poll notification ids apart from other pushes; the result push replaces the vote push. */
+    private static final int NOTIFICATION_ID_POLL_BASE = 700000;
 
     //instances
     private Gson gson = null;
@@ -180,6 +185,13 @@ public class TouchDownMessagingService extends FirebaseMessagingService {
                         } catch (Exception ex) {
                             ex.printStackTrace();
                         }
+                    } else if (respond.has(PARAM_OBJECT_POLL)) {
+                        // fan_poll (live) and fan_poll_result (completed):
+                        // {"poll": {"id": "4", "status": "live"}}, with the question as the message.
+                        JSONObject poll = respond.optJSONObject(PARAM_OBJECT_POLL);
+                        int pollId = poll != null ? poll.optInt(PARAM_PUSH_ID, -1) : -1;
+                        if (pollId > 0 && data.showNotification)
+                            sendPollNotification(data, pollId);
                     } else if (respond.has(PARAM_TYPE_TRIVIA)) {
                         // Trivia sent from the push form's Object field:
                         // {"trivia": {"image": "https://..."}}, with the text in Title and Message.
@@ -251,6 +263,26 @@ public class TouchDownMessagingService extends FirebaseMessagingService {
         // keeps its own extras (e.g. which tab to open) instead of reusing the first one's.
         PendingIntent pendingIntent = PendingIntent.getActivity(this, data.id, intent,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        sendNotification(data, topic, name, pendingIntent);
+    }
+
+    /** A fan poll push opens the poll, on top of the main screen so Back returns to the app. */
+    private void sendPollNotification(NotificationData data, int pollId) {
+        Intent main = new Intent(this, MainActivity.class);
+        Intent poll = FanPollActivity.intentFor(this, pollId);
+        int id = NOTIFICATION_ID_POLL_BASE + pollId;
+        PendingIntent pendingIntent = PendingIntent.getActivities(this, id, new Intent[]{main, poll},
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+
+        if (data.title == null || data.title.trim().isEmpty())
+            data.title = getString(R.string.fan_poll_heading);
+        if (data.message == null || data.message.trim().isEmpty())
+            data.message = getString(R.string.fan_poll_notification_text);
+        data.id = id;
+        sendNotification(data, CHANNEL_FAN_POLLS, getString(R.string.fan_poll_channel), pendingIntent);
+    }
+
+    private void sendNotification(NotificationData data, String topic, String name, PendingIntent pendingIntent) {
 
         Uri defaultSoundUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
 
